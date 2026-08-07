@@ -3,22 +3,45 @@
 set -euo pipefail
 
 usage() {
-  echo "Usage: sudo $0 <service-name> [install-directory] [run-as-user]" >&2
-  echo "Example: sudo $0 parkee-heartbeat /opt/parkee-heartbeat deploy" >&2
+  echo "Usage: sudo $0 [service-name install-directory run-as-user]" >&2
+  echo "Run without arguments for interactive input." >&2
   exit 1
 }
 
-(( $# >= 1 && $# <= 3 )) || usage
-service_name=$1
-install_dir=${2:-"/opt/$service_name"}
-run_as_user=${3:-${SUDO_USER:-root}}
+case $# in
+  0)
+    read -r -p "Service name [parkee-heartbeat]: " service_name
+    service_name=${service_name:-parkee-heartbeat}
+    read -r -p "Install directory [/opt/$service_name]: " install_dir
+    install_dir=${install_dir:-"/opt/$service_name"}
+    default_user=${SUDO_USER:-$(id -un)}
+    read -r -p "Run service as user [$default_user]: " run_as_user
+    run_as_user=${run_as_user:-$default_user}
+    ;;
+  1)
+    service_name=$1
+    install_dir="/opt/$service_name"
+    run_as_user=${SUDO_USER:-$(id -un)}
+    ;;
+  2)
+    service_name=$1
+    install_dir=$2
+    run_as_user=${SUDO_USER:-$(id -un)}
+    ;;
+  3)
+    service_name=$1
+    install_dir=$2
+    run_as_user=$3
+    ;;
+  *) usage ;;
+esac
 
 [[ $service_name =~ ^[A-Za-z0-9_-]+$ ]] || { echo "Service name may contain only letters, numbers, _ and -." >&2; exit 1; }
 getent passwd "$run_as_user" >/dev/null || { echo "User not found: $run_as_user" >&2; exit 1; }
 
 if (( EUID != 0 )); then
   command -v sudo >/dev/null 2>&1 || { echo "Run this script as root." >&2; exit 1; }
-  exec sudo "$0" "$@"
+  exec sudo "$0" "$service_name" "$install_dir" "$run_as_user"
 fi
 
 python_file="$install_dir/app.py"
