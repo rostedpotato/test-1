@@ -3,15 +3,24 @@
 set -euo pipefail
 
 usage() {
-  echo "Usage: $0 <directory> <extension>" >&2
-  echo "Example: $0 /var/log log" >&2
+  echo "Usage: $0 [directory extension]" >&2
+  echo "Run without arguments for interactive input." >&2
   exit 1
 }
 
-[[ $# -eq 2 ]] || usage
+case $# in
+  0)
+    read -r -p "Directory: " directory
+    read -r -p "Extension (for example txt): " extension
+    ;;
+  2)
+    directory=$1
+    extension=$2
+    ;;
+  *) usage ;;
+esac
 
-directory=$1
-extension=${2#.} # Allow both "txt" and ".txt".
+extension=${extension#.} # Allow both "txt" and ".txt".
 
 [[ -d $directory ]] || { echo "Directory not found: $directory" >&2; exit 1; }
 [[ -n $extension ]] || { echo "Extension cannot be empty." >&2; exit 1; }
@@ -25,3 +34,4 @@ fi
 
 printf 'Files with extension .%s:\n' "$extension"
 printf '%s\n' "${files[@]}"
+
