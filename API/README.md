@@ -114,4 +114,4 @@ Periksa sintaks script:
 python -m py_compile universities_api.py
 ```
 
-Pastikan koneksi internet tersedia saat menjalankan script. Jika muncul error koneksi atau `HTTP`, periksa koneksi jaringan dan akses endpoint API. Jika CSV output sedang terbuka di Excel, tutup terlebih dahulu agar file dapat ditulis ulang.
+
