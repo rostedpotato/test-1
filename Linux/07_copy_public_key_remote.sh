@@ -3,15 +3,24 @@
 set -euo pipefail
 
 usage() {
-  echo "Usage: $0 <public-key-file> <username> <server-ip-or-hostname>" >&2
-  echo "Example: $0 ~/.ssh/id_ed25519.pub deploy 203.0.113.10" >&2
+  echo "Usage: $0 [public-key-file username server-ip-or-hostname]" >&2
+  echo "Run without arguments for interactive input." >&2
   exit 1
 }
 
-[[ $# -eq 3 ]] || usage
-public_key=$1
-username=$2
-host=$3
+case $# in
+  0)
+    read -r -p "Public key file: " public_key
+    read -r -p "Remote username: " username
+    read -r -p "Remote server IP/hostname: " host
+    ;;
+  3)
+    public_key=$1
+    username=$2
+    host=$3
+    ;;
+  *) usage ;;
+esac
 
 [[ -f $public_key ]] || { echo "Public key file not found: $public_key" >&2; exit 1; }
 command -v ssh-copy-id >/dev/null 2>&1 || { echo "ssh-copy-id is not installed." >&2; exit 1; }
