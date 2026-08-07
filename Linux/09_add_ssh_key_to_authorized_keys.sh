@@ -3,14 +3,22 @@
 set -euo pipefail
 
 usage() {
-  echo "Usage: $0 <public-key-file> <username>" >&2
-  echo "Example: sudo $0 ./id_ed25519.pub deploy" >&2
+  echo "Usage: $0 [public-key-file username]" >&2
+  echo "Run without arguments for interactive input." >&2
   exit 1
 }
 
-[[ $# -eq 2 ]] || usage
-public_key_file=$1
-target_user=$2
+case $# in
+  0)
+    read -r -p "Public key file: " public_key_file
+    read -r -p "Local username: " target_user
+    ;;
+  2)
+    public_key_file=$1
+    target_user=$2
+    ;;
+  *) usage ;;
+esac
 
 [[ -f $public_key_file ]] || { echo "Public key file not found: $public_key_file" >&2; exit 1; }
 getent passwd "$target_user" >/dev/null || { echo "User not found: $target_user" >&2; exit 1; }
