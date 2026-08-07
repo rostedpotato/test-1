@@ -3,14 +3,22 @@
 set -euo pipefail
 
 usage() {
-  echo "Usage: $0 <source-directory> <backup-directory>" >&2
-  echo "Example: $0 /srv/app /var/backups" >&2
+  echo "Usage: $0 [source-directory backup-directory]" >&2
+  echo "Run without arguments for interactive input." >&2
   exit 1
 }
 
-[[ $# -eq 2 ]] || usage
-source_dir=$1
-backup_dir=$2
+case $# in
+  0)
+    read -r -p "Source directory: " source_dir
+    read -r -p "Backup directory: " backup_dir
+    ;;
+  2)
+    source_dir=$1
+    backup_dir=$2
+    ;;
+  *) usage ;;
+esac
 
 [[ -d $source_dir ]] || { echo "Source directory not found: $source_dir" >&2; exit 1; }
 mkdir -p "$backup_dir"
