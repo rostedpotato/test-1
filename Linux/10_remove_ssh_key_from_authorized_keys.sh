@@ -3,14 +3,22 @@
 set -euo pipefail
 
 usage() {
-  echo "Usage: $0 <unique-key-string> <username>" >&2
-  echo "Example: sudo $0 laptop-arnol deploy" >&2
+  echo "Usage: $0 [unique-key-string username]" >&2
+  echo "Run without arguments for interactive input." >&2
   exit 1
 }
 
-[[ $# -eq 2 ]] || usage
-needle=$1
-target_user=$2
+case $# in
+  0)
+    read -r -p "Unique string from the public key: " needle
+    read -r -p "Local username: " target_user
+    ;;
+  2)
+    needle=$1
+    target_user=$2
+    ;;
+  *) usage ;;
+esac
 
 [[ -n $needle ]] || { echo "Unique key string cannot be empty." >&2; exit 1; }
 getent passwd "$target_user" >/dev/null || { echo "User not found: $target_user" >&2; exit 1; }
@@ -30,8 +38,6 @@ if (( matches == 0 )); then
   exit 0
 fi
 
-backup_file="${authorized_keys}.bak.$(date +%Y%m%d_%H%M%S)"
-cp -p -- "$authorized_keys" "$backup_file"
 temp_file=$(mktemp "${authorized_keys}.tmp.XXXXXX")
 trap 'rm -f -- "$temp_file"' EXIT
 
@@ -41,4 +47,4 @@ chmod --reference="$authorized_keys" "$temp_file"
 mv -- "$temp_file" "$authorized_keys"
 trap - EXIT
 
-echo "Removed $matches key(s). Backup created: $backup_file"
+echo "Removed $matches key(s) from $authorized_keys."
