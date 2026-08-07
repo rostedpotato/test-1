@@ -15,6 +15,12 @@ elif [[ $# -eq 1 ]]; then
   usage
 fi
 
+if systemctl is-active --quiet firewalld 2>/dev/null; then
+  echo "Warning: firewalld is active and may conflict with direct iptables rules." >&2
+  echo "Consider: sudo systemctl stop firewalld && sudo systemctl disable firewalld" >&2
+  exit 1
+fi
+
 command -v iptables >/dev/null 2>&1 || { echo "iptables is not installed." >&2; exit 1; }
 if (( EUID != 0 )); then
   command -v sudo >/dev/null 2>&1 || { echo "Run this script as root." >&2; exit 1; }
