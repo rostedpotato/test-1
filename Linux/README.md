@@ -16,11 +16,6 @@ Dengan pola yang sama, script lain akan meminta `source directory`, `backup dire
 
 ## 1. Persiapan lingkungan
 
-Jalankan script ini di Linux (disarankan Ubuntu/Debian pada VM atau server uji), **bukan** di Command Prompt atau PowerShell Windows. Jika memakai WSL, buka terminal distro Linux lalu masuk ke folder project, misalnya:
-
-```bash
-cd /mnt/c/Users/arnol/Documents/Codex/2026-08-04/ini/outputs/linux
-```
 
 Beri izin eksekusi kepada seluruh script:
 
@@ -28,20 +23,8 @@ Beri izin eksekusi kepada seluruh script:
 chmod +x *.sh
 ```
 
-Periksa Bash terlebih dahulu:
 
-```bash
-bash --version
-```
 
-Untuk sebagian besar soal, Ubuntu biasanya sudah memiliki tool yang dibutuhkan. Bila belum tersedia, instal kebutuhan dasar berikut:
-
-```bash
-sudo apt update
-sudo apt install -y openssh-client rsync curl iptables netplan.io python3
-```
-
-> Peringatan: nomor 5, 11, 13, 17, dan 18 dapat mengubah sistem. Nomor 17 (firewall) dan 18 (Netplan) sebaiknya diuji dari console VM atau server uji, bukan melalui SSH, karena koneksi aktif dapat terganggu.
 
 ## 2. Menjalankan soal 1-10
 
@@ -93,13 +76,6 @@ Catatan nomor 11-18:
   sudo journalctl -u parkee-heartbeat -f
   ```
 
-  Hentikan dan hapus setelah demo bila tidak lagi diperlukan:
-
-  ```bash
-  sudo systemctl disable --now parkee-heartbeat
-  sudo rm /etc/systemd/system/parkee-heartbeat.service
-  sudo systemctl daemon-reload
-  ```
 
 - Nomor 14 mengambil dua snapshot `/proc/stat` dengan jarak 60 detik. Ketika CPU lebih dari 75%, hasil ditulis ke log. Tambahkan `--once` untuk satu kali pengukuran.
 - Nomor 15 menggunakan webhook yang kompatibel dengan Slack. Jangan masukkan URL webhook asli ke repository GitHub.
@@ -107,21 +83,4 @@ Catatan nomor 11-18:
 - Nomor 17 mengatur firewall IPv4: semua koneksi keluar diizinkan; koneksi masuk hanya untuk port 22, 80, dan 443; sisanya ditolak. Jalankan `--dry-run` dulu. Saat diterapkan, aturan lama dibackup di `/root/iptables.backup.<timestamp>`.
 - Nomor 18 hanya berjalan bila interface bernama `eth0` dan Netplan terpasang. Opsi `--try` memberi kesempatan membatalkan konfigurasi bila koneksi putus. Script menulis `/etc/netplan/99-parkee-static-eth0.yaml` dengan IP `192.168.1.100/24`, gateway `192.168.1.1`, serta DNS Google.
 
-## 4. Validasi sebelum dikirim
 
-Lakukan pemeriksaan sintaks semua script:
-
-```bash
-for script in *.sh; do
-  bash -n "$script" || exit 1
-done
-echo "Semua script lolos pemeriksaan sintaks."
-```
-
-Jika `shellcheck` tersedia, lakukan pemeriksaan tambahan:
-
-```bash
-shellcheck *.sh
-```
-
-Untuk pengiriman technical test, sertakan folder ini di repository GitHub dan pastikan README utama repository menautkan ke panduan ini.
