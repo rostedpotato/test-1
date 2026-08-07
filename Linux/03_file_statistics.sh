@@ -3,14 +3,19 @@
 set -euo pipefail
 
 usage() {
-  echo "Usage: $0 <directory>" >&2
-  echo "Example: $0 ./documents" >&2
+  echo "Usage: $0 [directory]" >&2
+  echo "Run without arguments for interactive input." >&2
   exit 1
 }
 
-[[ $# -eq 1 ]] || usage
-[[ -d $1 ]] || { echo "Directory not found: $1" >&2; exit 1; }
-directory=$(realpath "$1")
+case $# in
+  0) read -r -p "Directory: " directory ;;
+  1) directory=$1 ;;
+  *) usage ;;
+esac
+
+[[ -d $directory ]] || { echo "Directory not found: $directory" >&2; exit 1; }
+directory=$(realpath "$directory")
 
 printf '%-45s %12s %12s %12s\n' "FILE" "LINES" "WORDS" "CHARACTERS"
 printf '%-45s %12s %12s %12s\n' "---------------------------------------------" "------------" "------------" "------------"
