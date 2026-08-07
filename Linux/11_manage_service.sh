@@ -3,14 +3,22 @@
 set -euo pipefail
 
 usage() {
-  echo "Usage: $0 <start|stop|status> <service-name>" >&2
-  echo "Example: sudo $0 status nginx" >&2
+  echo "Usage: $0 [start|stop|status service-name]" >&2
+  echo "Run without arguments for interactive input." >&2
   exit 1
 }
 
-[[ $# -eq 2 ]] || usage
-action=$1
-service=$2
+case $# in
+  0)
+    read -r -p "Action (start, stop, status): " action
+    read -r -p "Service name: " service
+    ;;
+  2)
+    action=$1
+    service=$2
+    ;;
+  *) usage ;;
+esac
 
 case $action in
   start|stop|status) ;;
