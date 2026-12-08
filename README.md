@@ -1,4 +1,4 @@
-# Parkee-Technical-Test
+
 Technical test 
 # Linux
 Terdapat 18 Soal dan total ada 19 skrip 
